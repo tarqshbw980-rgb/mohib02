@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>منبر الأثير</title>
 <style>
-body{background:#0c0e11;color:white;font-family:Arial;text-align:center;padding:20px}
+body{margin:0;background:#0c0e11;color:white;font-family:Arial;text-align:center;padding:20px}
 h1{color:#d4a038}
-textarea{width:90%;height:100px;background:#1e242b;color:white;padding:10px}
+textarea{width:90%;height:100px;background:#1e242b;color:white;padding:10px;border-radius:8px}
 button{background:#1e7e34;color:white;padding:12px;border:0;border-radius:8px;margin:8px}
-#chat{padding:15px;text-align:right}
+#chat{padding:15px;text-align:right;line-height:2}
 </style>
 </head>
 <body>
@@ -19,24 +19,40 @@ button{background:#1e7e34;color:white;padding:12px;border:0;border-radius:8px;ma
 <textarea id="msg" placeholder="اكتب رسالتك هنا"></textarea>
 <br>
 <button onclick="send()">إرسال</button>
-<button onclick="speechSynthesis.cancel()">إيقاف الصوت</button>
+<button onclick="stop()">إيقاف الصوت</button>
+<button onclick="speak()">تشغيل الصوت</button>
 <script>
+let last="";
 async function send(){
-let m=document.getElementById('msg');
+const m=document.getElementById("msg");
 if(!m.value.trim())return;
-let c=document.getElementById('chat');
-c.innerHTML+='<p>أنت: '+escapeHTML(m.value)+'</p>';
+const c=document.getElementById("chat");
+c.innerHTML+="<p>أنت: "+escapeHTML(m.value)+"</p>";
 try{
-let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m.value})});
-let d=await r.json();
-if(!r.ok)throw Error(d.error||'تعذر الاتصال');
-c.innerHTML+='<p>منبر الأثير: '+escapeHTML(d.answer)+'</p>';
-}catch(e){c.innerHTML+='<p>تنبيه: '+escapeHTML(e.message)+'</p>';}
-m.value='';
+const r=await fetch("/api/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message:m.value})
+});
+const d=await r.json();
+if(!r.ok)throw Error(d.error||"تعذر الاتصال");
+last=d.answer;
+c.innerHTML+="<p>منبر الأثير: "+escapeHTML(last)+"</p>";
+}catch(e){
+c.innerHTML+="<p>تنبيه: "+escapeHTML(e.message)+"</p>";
+}
+m.value="";
 }
 function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+return String(s).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 }
+function speak(){
+if(!last)return;
+let u=new SpeechSynthesisUtterance(last);
+u.lang="ar";
+speechSynthesis.speak(u);
+}
+function stop(){speechSynthesis.cancel();}
 </script>
 </body>
 </html>
