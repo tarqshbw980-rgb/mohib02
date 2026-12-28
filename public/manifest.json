@@ -1,0 +1,11 @@
+{
+  "name": "منبر الأثير - صوت ومحادثة",
+  "short_name": "منبر الأثير",
+  "description": "منصة سورية للصوت والمحادثة",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0e11",
+  "theme_color": "#0c0e11",
+  "lang": "ar",
+  "dir": "rtl"
+}
